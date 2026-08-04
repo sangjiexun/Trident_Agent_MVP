@@ -155,3 +155,7 @@ logs/
 
 # Memory files (runtime state)
 .memory/
+.nuxt/
+.output/
+node_modules/
+data/*.db*
