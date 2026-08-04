@@ -59,6 +59,8 @@ export interface PriceUpdate {
 
 export interface TradingSignal {
   id: number
+  parent_id: number | null
+  child_count: number
   news_time: string
   asset: string
   action: SignalAction

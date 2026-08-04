@@ -31,7 +31,7 @@ export function getTradingSignals(db: SqliteDatabase, query: { asset: string; ac
     params.push(query.settled)
   }
   const rows = db.prepare(`
-    SELECT ad.id, rn.timestamp AS news_time, UPPER(ad.target_asset) AS asset,
+    SELECT ad.id, ad.parent_id, ad.child_count, rn.timestamp AS news_time, UPPER(ad.target_asset) AS asset,
       UPPER(ad.suggested_action) AS action, ad.sentiment_score AS score,
       ad.reasoning, ad.reasoning_path, ad.market_category, ad.event_strength,
       ad.direct_catalyst, ad.prediction_type, ad.market_confirmation,

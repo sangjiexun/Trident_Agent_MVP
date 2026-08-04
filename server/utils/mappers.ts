@@ -105,6 +105,8 @@ export function mapApiEvent(row: Row): ApiEvent {
 export function mapTradingSignal(row: Row): TradingSignal {
   return {
     id: Number(row.id),
+    parent_id: row.parent_id == null ? null : Number(row.parent_id),
+    child_count: Number(value(row, 'child_count', 0)),
     news_time: String(value(row, 'news_time', '')),
     asset: String(value(row, 'asset', '')),
     action: String(value(row, 'action', 'HOLD')).toUpperCase() as TradingSignal['action'],
