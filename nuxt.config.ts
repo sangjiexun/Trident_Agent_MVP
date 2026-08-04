@@ -5,22 +5,18 @@ import type { NuxtConfig } from 'nuxt/schema'
 const vitePlugins = [tailwindcss()] as unknown as NonNullable<NuxtConfig['vite']>['plugins']
 
 export default defineNuxtConfig({
-  compatibilityDate: '2026-01-01',
-  devtools: { enabled: true },
   modules: [
     '@pinia/nuxt',
-    '@nuxt/eslint',
+    ['@nuxt/eslint', {
+      config: {
+        stylistic: true,
+      },
+    }],
     '@vueuse/nuxt',
     'shadcn-nuxt',
   ],
+  devtools: { enabled: true },
   css: ['~/assets/css/tailwind.css'],
-  vite: {
-    plugins: vitePlugins,
-  },
-  typescript: {
-    strict: true,
-    typeCheck: process.env.NODE_ENV !== 'development',
-  },
   runtimeConfig: {
     openrouterApiKey: process.env.OPENROUTER_API_KEY,
     tridentDbPath: process.env.TRIDENT_DB_PATH,
@@ -37,5 +33,13 @@ export default defineNuxtConfig({
     doubaoApiKey: process.env.DOUBAO_API_KEY,
     doubaoBaseUrl: process.env.DOUBAO_BASE_URL,
     doubaoModel: process.env.DOUBAO_MODEL,
+  },
+  compatibilityDate: '2026-01-01',
+  vite: {
+    plugins: vitePlugins,
+  },
+  typescript: {
+    strict: true,
+    typeCheck: process.env.NODE_ENV !== 'development',
   },
 })

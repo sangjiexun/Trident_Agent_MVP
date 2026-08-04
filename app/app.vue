@@ -1,6 +1,6 @@
 <template>
-  <NuxtLayout>
-    <NuxtPage />
-    <UiToaster />
-  </NuxtLayout>
+<NuxtLayout>
+  <NuxtPage />
+  <UiToaster />
+</NuxtLayout>
 </template>

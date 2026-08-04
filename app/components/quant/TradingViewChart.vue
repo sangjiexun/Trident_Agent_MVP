@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+
 const props = defineProps<{ symbol: string }>()
 const host = ref<HTMLElement | null>(null)
 let script: HTMLScriptElement | null = null
@@ -10,6 +11,15 @@ onMounted(() => {
   script.textContent = JSON.stringify({ symbol: props.symbol, width: '100%', height: 320, locale: 'en', dateRange: '1M', colorTheme: 'dark', isTransparent: true, autosize: true })
   host.value?.appendChild(script)
 })
-onBeforeUnmount(() => { script?.remove(); script = null; if (host.value) host.value.innerHTML = '' })
+onBeforeUnmount(() => {
+  script?.remove()
+  script = null
+  if (host.value) {
+    host.value.innerHTML = ''
+  }
+})
 </script>
-<template><div ref="host" class="h-full min-h-72 overflow-hidden rounded-lg border border-border/70 bg-panel/70" /></template>
+
+<template>
+<div ref="host" class="h-full min-h-72 overflow-hidden rounded-lg border border-border/70 bg-panel/70" />
+</template>

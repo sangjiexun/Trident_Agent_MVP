@@ -1,4 +1,4 @@
-const ENGLISH_RE = /^[\x00-\x7F\s\d\p{P}\p{S}]+$/u
+const ENGLISH_RE = /^[ -~\s\d\p{P}\p{S}]+$/u
 
 export function isEnglishText(text: string): boolean {
   const value = text.trim()
@@ -11,7 +11,7 @@ async function callTranslator(baseUrl: string, apiKey: string, model: string, te
   if (!apiKey) return null
   const response = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
       messages: [{ role: 'user', content: `Translate to concise Chinese. Output translation only.\n${text}` }],
@@ -37,7 +37,8 @@ export async function translateNews(text: string): Promise<string> {
     try {
       const result = await callTranslator(baseUrl, key, model, text)
       if (result) return result
-    } catch {
+    }
+    catch {
       // Try the next configured provider.
     }
   }

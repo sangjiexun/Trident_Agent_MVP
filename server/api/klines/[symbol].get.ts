@@ -1,7 +1,7 @@
 import type { Kline } from '../../../shared/types/trident'
 import { defineEventHandler, getRouterParam, getQuery } from 'h3'
 
-const SYMBOLS: Record<string, { yahoo: string; base: number }> = {
+const SYMBOLS: Record<string, { yahoo: string, base: number }> = {
   BTCUSDT: { yahoo: 'BTC-USD', base: 80000 },
   XAUUSD: { yahoo: 'GC=F', base: 2500 },
   WTIUSD: { yahoo: 'CL=F', base: 70 },
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) })
     if (!response.ok) throw new Error(`Yahoo ${response.status}`)
     const payload = await response.json() as {
-      chart?: { result?: Array<{ timestamp?: number[]; indicators?: { quote?: Array<Record<string, Array<number | null>>> } }> }
+      chart?: { result?: Array<{ timestamp?: number[], indicators?: { quote?: Array<Record<string, Array<number | null>>> } }> }
     }
     const chart = payload.chart?.result?.[0]
     const quote = chart?.indicators?.quote?.[0]
@@ -62,7 +62,8 @@ export default defineEventHandler(async (event) => {
         volume: Number(row.volume),
       }))
     return rows.slice(-limit)
-  } catch {
+  }
+  catch {
     return mockKlines(limit, config.base, 1)
   }
 })

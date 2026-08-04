@@ -1,1 +1,5 @@
-<template><div class="mx-auto max-w-4xl"><CopilotChat /></div></template>
+<template>
+<div class="mx-auto max-w-4xl">
+  <CopilotChat />
+</div>
+</template>

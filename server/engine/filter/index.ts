@@ -42,7 +42,7 @@ async function l2Classify(text: string): Promise<FilterResult> {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${key}`,
+        'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json',
         'X-Title': 'Trident-RealtimeFilter',
       },
@@ -61,9 +61,11 @@ async function l2Classify(text: string): Promise<FilterResult> {
     const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> }
     const answer = body.choices?.[0]?.message?.content?.match(/[01]/)?.[0]
     if (answer === '1') return { is_noise: 0, relevance_score: 0.5, status: 'PENDING', layer: 'L2', verdict: 'AI', matched_keyword: '' }
-  } catch {
+  }
+  catch {
     // L2 failures intentionally default to noise.
-  } finally {
+  }
+  finally {
     clearTimeout(timer)
   }
   return { is_noise: 1, relevance_score: 0, status: 'FILTERED', layer: 'L2', verdict: 'JUNK', matched_keyword: '' }

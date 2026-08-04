@@ -75,7 +75,7 @@ npm test
 node scripts/seed-ui.mjs ./.tmp-ui.sqlite
 ```
 
-本地验证按要求不需要运行 `npm run build`；生产部署必须 build。
+日常开发用 `npm run dev` 即可；生产部署必须先 `npm run build`。
 
 ## 目录速览
 

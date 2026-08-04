@@ -11,7 +11,7 @@ import { parseDecision } from './parse'
 import { buildPerformanceContext } from './performance'
 import { bumpParentScore, findActiveParent, updateClusterSize } from './aggregate'
 
-interface RawNewsRow { id: number; content: string; timestamp: string; source: string }
+interface RawNewsRow { id: number, content: string, timestamp: string, source: string }
 class Semaphore {
   private active = 0
   private queue: Array<() => void> = []
@@ -19,7 +19,10 @@ class Semaphore {
   async run<T>(task: () => Promise<T>): Promise<T> {
     if (this.active >= this.limit) await new Promise<void>(resolve => this.queue.push(resolve))
     this.active++
-    try { return await task() } finally {
+    try {
+      return await task()
+    }
+    finally {
       this.active--
       const next = this.queue.shift()
       if (next) next()
@@ -46,15 +49,21 @@ export async function callModel(text: string, snapshot: string, performance: str
     try {
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Trident-Agent' },
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Trident-Agent' },
         body: JSON.stringify({ model: 'moonshotai/kimi-k3', messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: buildUserPrompt(performance, snapshot, formatEventTime(timestamp), text) }], max_tokens: 2048, temperature: 0.1, response_format: { type: 'json_object' } }),
         signal: AbortSignal.timeout(45_000),
       })
-      if (response.status === 429) { if (attempt < 3) await sleep([5000, 10000, 20000][attempt]!); continue }
+      if (response.status === 429) {
+        if (attempt < 3) {
+          await sleep([5000, 10000, 20000][attempt]!)
+        }
+        continue
+      }
       if (!response.ok) throw new Error(`LLM HTTP ${response.status}`)
       const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> }
       return body.choices?.[0]?.message?.content ?? '{}'
-    } catch (error) {
+    }
+    catch (error) {
       lastError = error
       if (attempt < 3) await sleep([5000, 10000, 20000][attempt]!)
     }
@@ -66,12 +75,18 @@ export function claimBatch(): RawNewsRow[] {
   const db = getDatabase()
   try {
     db.exec('BEGIN IMMEDIATE')
-    const rows = db.prepare("SELECT id, content, timestamp, source FROM raw_news WHERE status='PENDING' AND is_noise=0 ORDER BY id ASC LIMIT ?").all(BATCH_SIZE) as RawNewsRow[]
+    const rows = db.prepare('SELECT id, content, timestamp, source FROM raw_news WHERE status=\'PENDING\' AND is_noise=0 ORDER BY id ASC LIMIT ?').all(BATCH_SIZE) as RawNewsRow[]
     if (rows.length) db.prepare(`UPDATE raw_news SET status='PROCESSING' WHERE id IN (${rows.map(() => '?').join(',')})`).run(...rows.map(row => row.id))
     db.exec('COMMIT')
     return rows
-  } catch {
-    try { db.exec('ROLLBACK') } catch { /* transaction was not acquired */ }
+  }
+  catch {
+    try {
+      db.exec('ROLLBACK')
+    }
+    catch {
+      /* transaction was not acquired */
+    }
     return []
   }
 }
@@ -94,7 +109,10 @@ function aggregateDecision(db: ReturnType<typeof getDatabase>, id: number, decis
 export async function aiWorker(signal?: AbortSignal): Promise<void> {
   while (!signal?.aborted) {
     const batch = claimBatch()
-    if (!batch.length) { await sleep(1000); continue }
+    if (!batch.length) {
+      await sleep(1000)
+      continue
+    }
     const db = getDatabase()
     const snapshot = await getMarketSnapshot().catch(() => null)
     const market = snapshot?.status === 'down' ? '' : snapshot?.summary ?? ''
@@ -129,13 +147,14 @@ export async function aiWorker(signal?: AbortSignal): Promise<void> {
             }
           }
         }
-        db.prepare("UPDATE raw_news SET status='DONE' WHERE id=?").run(news.id)
+        db.prepare('UPDATE raw_news SET status=\'DONE\' WHERE id=?').run(news.id)
         const row = db.prepare('SELECT ai.*, raw.source, raw.content AS news_text, raw.timestamp FROM ai_decisions ai JOIN raw_news raw ON raw.id=ai.news_id WHERE ai.id=?').get(decisionId) as Record<string, unknown>
         const event = mapApiEvent(row)
         eventBus.publishDecision(event)
         void sendFeishuAlert(event.news_text, event.action, event.score, event.reason, event.timestamp)
-      } catch (error) {
-        db.prepare("UPDATE raw_news SET status='FAILED' WHERE id=?").run(news.id)
+      }
+      catch (error) {
+        db.prepare('UPDATE raw_news SET status=\'FAILED\' WHERE id=?').run(news.id)
         console.warn('[AI] decision failed', error)
       }
     })))

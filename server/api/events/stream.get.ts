@@ -3,7 +3,7 @@ import { eventBus } from '../../utils/eventBus'
 
 export default defineEventHandler((event) => {
   const stream = createEventStream(event)
-  const unsubscribe = eventBus.subscribe(payload => {
+  const unsubscribe = eventBus.subscribe((payload) => {
     void stream.push(JSON.stringify(payload))
   })
   const heartbeat = setInterval(() => {

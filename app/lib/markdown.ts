@@ -2,7 +2,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character] || character))
+  return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[character] || character))
 }
 
 export function renderSafeMarkdown(value: string): string {

@@ -17,11 +17,11 @@ settled, entry_time, prediction_type, event_phase, market_confirmation, expected
 invalidation_condition, decision_context, mfe_pct, mae_pct, forward_pnl, mfe_time_mins,
 event_strength, direct_catalyst, timeframe_match).`
 
-async function askLlm(baseUrl: string, apiKey: string, model: string, messages: Array<{ role: string; content: string }>): Promise<string> {
+async function askLlm(baseUrl: string, apiKey: string, model: string, messages: Array<{ role: string, content: string }>): Promise<string> {
   if (!apiKey) throw new Error('LLM API key is not configured')
   const response = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+    headers: { 'authorization': `Bearer ${apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({ model, messages, temperature: 0.1, max_tokens: 1024 }),
     signal: AbortSignal.timeout(45000),
   })
@@ -48,13 +48,15 @@ export default defineEventHandler(async (event) => {
       { role: 'system', content: `You are a read-only SQL assistant. Return JSON {"reply":"...","sql":"..."}. ${SCHEMA} Never use system tables. Empty sql for casual chat.` },
       { role: 'user', content: `${userMessage}\nActive market: ${body.active_market || 'ALL'}` },
     ])
-  } catch (error) {
+  }
+  catch (error) {
     return { reply: '暂时无法连接数据助手。', sql: '', rows: [], error: String(error) }
   }
-  let parsed: { reply?: string; sql?: string }
+  let parsed: { reply?: string, sql?: string }
   try {
     parsed = JSON.parse(generated.replace(/^```json\s*|\s*```$/g, ''))
-  } catch {
+  }
+  catch {
     parsed = { reply: generated, sql: '' }
   }
   const sql = String(parsed.sql || '').trim()
@@ -70,10 +72,12 @@ export default defineEventHandler(async (event) => {
           { role: 'system', content: '请用简洁中文总结查询结果，不要输出 SQL。' },
           { role: 'user', content: JSON.stringify({ question: userMessage, rows: visibleRows }) },
         ])
-      } catch { /* Keep first-pass reply when summary fails. */ }
+      }
+      catch { /* Keep first-pass reply when summary fails. */ }
     }
     return { reply, sql, rows: visibleRows, error: '' }
-  } catch (error) {
+  }
+  catch (error) {
     return { reply: '查询未执行。', sql, rows: [], error: String(error) }
   }
 })

@@ -15,12 +15,12 @@
 | 市场快照 | `market_snapshot.py` 用 ccxt Binance Futures | `ccxt`（有官方 JS 版，API 基本一致） |
 | 前向验证 | `forward.py` 2h MFE/MAE/PnL 结算 | `server/engine/forward.ts` |
 | 告警 | `alerts.py` 飞书卡片 | `server/engine/alerts.ts` |
-| API | Nitro API，单端口 :3000 | Nitro `server/api/*`，与 UI 同源同端口 |
+| API | FastAPI 1054 行，:8000 | Nitro `server/api/*`，与 UI 同源同端口 |
 | Excel 导出 | openpyxl | `exceljs` |
 | 前端 | Next.js 15 单页 + 手写 Tailwind | Nuxt 4 多页 + Tailwind v4 + shadcn-vue |
 | DB | SQLite WAL，`db.py` 迁移 | 同一个 `.db` 文件，`better-sqlite3`，迁移权威移到 `server/db/migrate.ts` |
 
-`dashboard/`（Streamlit 离线复盘）本次不动，后续可并成 Nuxt 页面。
+`dashboard/`（Streamlit 离线复盘）已删除：其历史信号复盘能力由 `/signals`、`/signals/[id]` 与 Excel 导出覆盖。
 
 ## 2. 目标结构（Nuxt 4 置于仓库根）
 

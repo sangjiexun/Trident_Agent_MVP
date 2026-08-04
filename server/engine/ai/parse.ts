@@ -59,39 +59,45 @@ export function parseDecision(raw: string): ParsedDecision {
   try {
     const parsed = JSON.parse(cleaned) as Record<string, unknown>
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return normalizeDecision(parsed)
-  } catch {
   }
-  let repaired = cleaned.trim()
+  catch {
+    // Continue through parser fallbacks.
+  }
+  const repaired = cleaned.trim()
   if (repaired.startsWith('{') && !repaired.endsWith('}')) {
     const complete: string[] = []
     for (const chunk of repaired.slice(1).split(',').map(item => item.trim()).filter(Boolean)) {
       try {
         JSON.parse(`{${chunk}}`)
         complete.push(chunk)
-      } catch { /* discard truncated field */ }
+      }
+      catch { /* discard truncated field */ }
     }
     try {
       const parsed = JSON.parse(`{${complete.join(',')}}`) as Record<string, unknown>
       if (complete.length) return normalizeDecision(parsed)
-    } catch { /* continue to regex */ }
+    }
+    catch { /* continue to regex */ }
   }
   const match = cleaned.match(/\{[^{}]*"sentiment_score"[^{}]*"suggested_action"[^{}]*"reasoning"[^{}]*\}/s)
     ?? cleaned.match(/\{[^{}]*"(?:sentiment_score|suggested_action|reasoning)"[^{}]*\}/s)
   if (match) {
     try {
       return normalizeDecision(JSON.parse(match[0]) as Record<string, unknown>)
-    } catch {
+    }
+    catch {
       try {
         return normalizeDecision(JSON.parse(`${match[0].replace(/,\s*}$/, '')}}`) as Record<string, unknown>)
-      } catch { /* keyword fallback */ }
+      }
+      catch { /* keyword fallback */ }
     }
   }
   const lower = cleaned.toLowerCase()
   const action = ['利好', '上涨', '看涨', 'bullish', 'buy'].some(word => lower.includes(word))
     ? 'BUY'
     : ['利空', '下跌', '看跌', 'bearish', 'sell', '战争', '制裁'].some(word => lower.includes(word))
-      ? 'SELL'
-      : 'HOLD'
+        ? 'SELL'
+        : 'HOLD'
   return normalizeDecision({
     reasoningPath: action === 'BUY' ? '关键词推断 → 偏多信号' : action === 'SELL' ? '关键词推断 → 偏空信号' : '关键词推断 → 中性观望',
     suggested_action: action,

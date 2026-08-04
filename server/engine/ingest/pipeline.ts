@@ -21,7 +21,7 @@ export async function ingestNews(input: IngestInput): Promise<IngestResult> {
   if (isContentJunk(cleaned) || /^https?:\/\//i.test(cleaned)) return { accepted: false, vip: '', reason: 'junk' }
   const hash = contentHash('', input.url || '', cleaned)
   const db = getDatabase()
-  const duplicate = db.prepare("SELECT id FROM raw_news WHERE content LIKE ? LIMIT 1").get(`[hash:${hash}]%`) as { id: number } | undefined
+  const duplicate = db.prepare('SELECT id FROM raw_news WHERE content LIKE ? LIMIT 1').get(`[hash:${hash}]%`) as { id: number } | undefined
   if (duplicate) return { accepted: false, vip: '', reason: 'duplicate' }
   const translated = isEnglishText(cleaned) ? await translateNews(cleaned) : cleaned
   const filter = await evaluateNews(translated)

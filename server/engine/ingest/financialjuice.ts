@@ -5,11 +5,11 @@ import { extractText } from '../utils'
 export const FINANCIAL_JUICE_URL = 'wss://rt.financialjuice.com/connection/websocket'
 let warnedMissingCookie = false
 
-export interface FinancialJuiceBootstrap { token: string; cookies: string }
+export interface FinancialJuiceBootstrap { token: string, cookies: string }
 
 export async function bootstrapFinancialJuice(): Promise<FinancialJuiceBootstrap> {
   const response = await fetch('https://www.financialjuice.com/', {
-    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html,application/xhtml+xml' },
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(15_000),
   })
   const html = await response.text()
@@ -40,7 +40,13 @@ export async function financialJuiceIngest(signal?: AbortSignal): Promise<void> 
         warnedMissingCookie = true
         console.warn('[INGEST:FJ] FJ_COOKIE is empty; using homepage cookies only')
       }
-      const ws = new WebSocket(FINANCIAL_JUICE_URL, { origin: 'https://www.financialjuice.com', headers: { 'User-Agent': 'Mozilla/5.0', ...(cookies ? { Cookie: cookies } : {}) } })
+      const ws = new WebSocket(FINANCIAL_JUICE_URL, {
+        origin: 'https://www.financialjuice.com',
+        headers: {
+          'User-Agent': 'Mozilla/5.0',
+          ...(cookies ? { Cookie: cookies } : {}),
+        },
+      })
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => reject(new Error('FinancialJuice connect timeout')), 15_000)
         ws.once('open', () => {
@@ -50,24 +56,36 @@ export async function financialJuiceIngest(signal?: AbortSignal): Promise<void> 
           ws.send(JSON.stringify({ id: 3, subscribe: { channel: 'feed:lite' } }))
           resolve()
         })
-        ws.once('error', error => { clearTimeout(timeout); reject(error) })
+        ws.once('error', (error) => {
+          clearTimeout(timeout)
+          reject(error)
+        })
       })
-      await new Promise<void>(resolve => {
-        const onAbort = () => { ws.close(); resolve() }
-        ws.on('message', data => {
+      await new Promise<void>((resolve) => {
+        const onAbort = () => {
+          ws.close()
+          resolve()
+        }
+        ws.on('message', (data) => {
           const raw = String(data)
           if (raw === '{}') return void ws.send('{}')
           try {
             const payload = JSON.parse(raw) as unknown
-            if (payload && typeof payload === 'object' && 'ping' in payload) return void ws.send(JSON.stringify({ pong: (payload as { ping: unknown }).ping }))
-            for (const text of parseFinancialJuicePayload(payload)) void ingestNews({ text, source: 'FinancialJuice' })
-          } catch { /* malformed upstream frame */ }
+            if (payload && typeof payload === 'object' && 'ping' in payload) {
+              return void ws.send(JSON.stringify({ pong: (payload as { ping: unknown }).ping }))
+            }
+            for (const text of parseFinancialJuicePayload(payload)) {
+              void ingestNews({ text, source: 'FinancialJuice' })
+            }
+          }
+          catch { /* malformed upstream frame */ }
         })
         ws.once('close', () => resolve())
         signal?.addEventListener('abort', onAbort, { once: true })
         ws.once('close', () => signal?.removeEventListener('abort', onAbort))
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.warn('[INGEST:FJ] reconnecting', error)
     }
     await new Promise(resolve => setTimeout(resolve, 5000))

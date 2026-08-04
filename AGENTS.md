@@ -20,7 +20,7 @@ npm run lint
 npm test
 ```
 
-生产部署另需 `npm run build`；本地任务禁止为了验证而运行 build。
+生产部署另需 `npm run build`。
 
 ## 铁律
 

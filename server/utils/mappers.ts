@@ -21,7 +21,8 @@ function consensus(row: Row): Record<string, unknown> {
   try {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {}
-  } catch {
+  }
+  catch {
     return {}
   }
 }

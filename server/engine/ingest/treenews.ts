@@ -24,13 +24,18 @@ export async function treeNewsIngest(signal?: AbortSignal): Promise<void> {
         ws.once('error', reject)
       })
       const heartbeat = setInterval(() => ws.ping(), 30_000)
-      await new Promise<void>(resolve => {
-        const onAbort = () => { clearInterval(heartbeat); ws.close(); resolve() }
-        ws.on('message', data => {
+      await new Promise<void>((resolve) => {
+        const onAbort = () => {
+          clearInterval(heartbeat)
+          ws.close()
+          resolve()
+        }
+        ws.on('message', (data) => {
           try {
             const text = selectTreeNewsText(JSON.parse(String(data)))
             if (text) void ingestNews({ text, source: 'TreeNews' })
-          } catch { /* malformed frame */ }
+          }
+          catch { /* malformed frame */ }
         })
         ws.once('close', () => {
           clearInterval(heartbeat)
@@ -39,7 +44,8 @@ export async function treeNewsIngest(signal?: AbortSignal): Promise<void> {
         })
         signal?.addEventListener('abort', onAbort, { once: true })
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.warn('[INGEST:TREE] reconnecting', error)
     }
     await new Promise(resolve => setTimeout(resolve, delay))

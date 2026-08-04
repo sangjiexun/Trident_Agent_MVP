@@ -4,7 +4,7 @@ import type { MarketSnapshot, MarketAssetSnapshot } from '../../shared/types/tri
 type Candle = [number, number, number, number, number, number]
 type Stats = MarketAssetSnapshot['stats_7d']
 const symbols = [['BTC/USDT', 'BTC'], ['XAU/USDT', 'XAU']] as const
-let cached: { at: number; value: MarketSnapshot } | undefined
+let cached: { at: number, value: MarketSnapshot } | undefined
 let exchange: Exchange | undefined
 
 function emptyStats(): Stats {
@@ -30,7 +30,10 @@ export function buildSnapshotSummary(assets: Record<'BTC' | 'XAU', MarketAssetSn
   const lines = ['── 市场快照 ──']
   for (const id of ['BTC', 'XAU'] as const) {
     const asset = assets[id]
-    if (asset.status === 'unavailable') { lines.push(`${id}: 数据不可用`); continue }
+    if (asset.status === 'unavailable') {
+      lines.push(`${id}: 数据不可用`)
+      continue
+    }
     const stats = asset.stats_7d
     lines.push(`${id} $${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | 24h ${asset.change_24h_str} | 7d ${stats.return_7d_str} | 资金费率 ${asset.funding_rate_str}`)
     lines.push(`  趋势: ${stats.trend} (强度=${stats.trend_strength}, 连涨${stats.n_up_days}/连跌${stats.n_down_days}天) | ATR(7d)=${stats.atr_str} | 7d区间: ${stats.lowest_7d.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}–${stats.highest_7d.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
@@ -52,18 +55,26 @@ function getExchange(): Exchange {
   return exchange
 }
 async function retry<T>(fn: () => Promise<T>): Promise<T> {
-  try { return await fn() } catch { await new Promise(resolve => setTimeout(resolve, 1000)); return fn() }
+  try {
+    return await fn()
+  }
+  catch {
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    return fn()
+  }
 }
 async function fetchAsset(ex: Exchange, symbol: string, id: 'BTC' | 'XAU'): Promise<MarketAssetSnapshot> {
   try {
     const ticker = await retry(() => ex.fetchTicker(symbol, { timeout: 8000 })) as Ticker
     const price = Number(ticker.last ?? ticker.close ?? ticker.info?.lastPrice ?? 0)
     if (!price) return unavailable(symbol, '网络请求失败')
-    let candles: Candle[] = []; let source_tf = '1d'
+    let candles: Candle[] = []
+    let source_tf = '1d'
     try {
       candles = await retry(() => ex.fetchOHLCV(symbol, '1d', undefined, 8, { timeout: 15000 })) as Candle[]
       if (candles.length < 2) throw new Error('insufficient daily candles')
-    } catch {
+    }
+    catch {
       source_tf = '4h(降级)'
       candles = await retry(() => ex.fetchOHLCV(symbol, '4h', undefined, 42, { timeout: 15000 })) as Candle[]
     }
@@ -71,15 +82,20 @@ async function fetchAsset(ex: Exchange, symbol: string, id: 'BTC' | 'XAU'): Prom
     const change = Number(ticker.percentage ?? 0), fundingPct = funding?.fundingRate == null ? 0 : Number(funding.fundingRate) * 100
     const stats = candles.length >= 2 ? { ...compute7dStats(candles), source_tf } : emptyStats()
     return { symbol, price: Number(price.toFixed(4)), price_str: price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), change_24h_pct: Number(change.toFixed(2)), change_24h_str: `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`, funding_rate_pct: Number(fundingPct.toFixed(4)), funding_rate_str: funding ? `${fundingPct >= 0 ? '+' : ''}${fundingPct.toFixed(4)}%` : id === 'XAU' ? 'N/A (现货)' : 'N/A', status: 'ok', stats_7d: stats }
-  } catch (error) { return unavailable(symbol, error instanceof Error ? error.message : '网络请求失败') }
+  }
+  catch (error) { return unavailable(symbol, error instanceof Error ? error.message : '网络请求失败') }
 }
 export async function getMarketSnapshot(): Promise<MarketSnapshot> {
   if (cached && Date.now() - cached.at < 300_000) return cached.value
   const result = await Promise.all(symbols.map(([symbol, id]) => fetchAsset(getExchange(), symbol, id)))
-  const assets = { BTC: result[0]!, XAU: result[1]! }; const ok = result.filter(item => item.status === 'ok').length
+  const assets = { BTC: result[0]!, XAU: result[1]! }
+  const ok = result.filter(item => item.status === 'ok').length
   const status: MarketSnapshot['status'] = ok === 2 ? 'ok' : ok === 0 ? 'down' : 'partial'
   const macro = Object.fromEntries((['dxy', 'us10y', 'oil', 'vix'] as const).map(key => [key, { value: 0, change_24h_str: 'N/A', status: 'unavailable', note: 'Binance 不支持该宏观指标' }])) as MarketSnapshot['macro']
   const value = { timestamp: new Date().toISOString(), epoch_ms: Date.now(), assets, macro, summary: buildSnapshotSummary(assets, macro, status), status }
-  cached = { at: Date.now(), value }; return value
+  cached = { at: Date.now(), value }
+  return value
 }
-export function resetSnapshotCache(): void { cached = undefined }
+export function resetSnapshotCache(): void {
+  cached = undefined
+}

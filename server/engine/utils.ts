@@ -23,7 +23,7 @@ export function isContentJunk(text: string): boolean {
   return false
 }
 
-export function detectVip(text: string): { vipTag: string; matchedKeyword: string } {
+export function detectVip(text: string): { vipTag: string, matchedKeyword: string } {
   const lower = text.toLowerCase()
   for (const [tag, keywords] of Object.entries(VIP_KOLS)) {
     for (const keyword of keywords) {
@@ -50,7 +50,8 @@ export function extractText(value: unknown): string[] {
     try {
       const parsed: unknown = JSON.parse(trimmed)
       if (parsed && typeof parsed === 'object') return extractText(parsed)
-    } catch {
+    }
+    catch {
       return [trimmed]
     }
     return [trimmed]

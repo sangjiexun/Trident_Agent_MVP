@@ -13,14 +13,14 @@ describe('SQL read guard', () => {
   })
 
   it.each([
-    "INSERT INTO raw_news (source, content) VALUES ('a', 'b')",
+    'INSERT INTO raw_news (source, content) VALUES (\'a\', \'b\')',
     'UPDATE ai_decisions SET settled = 1',
     'DELETE FROM raw_news',
     'DROP TABLE ai_decisions',
     'ALTER TABLE ai_decisions ADD COLUMN x TEXT',
     'SELECT 1; DELETE FROM raw_news',
     'SELECT 1; DROP TABLE x',
-  ])('blocks %s', sql => {
+  ])('blocks %s', (sql) => {
     expect(() => assertReadonlySql(sql)).toThrow()
   })
 

@@ -21,7 +21,8 @@ export async function sendFeishuAlert(newsText: string, action: string, score: n
   }
   try {
     await fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000) })
-  } catch (error) {
+  }
+  catch (error) {
     console.warn('[FEISHU] alert failed', error)
   }
 }
