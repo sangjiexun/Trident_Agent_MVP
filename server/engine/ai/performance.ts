@@ -28,13 +28,27 @@ export function buildPerformanceContext(db: Database.Database): string {
   `)
   for (const asset of ASSETS) {
     for (const action of ACTIONS) {
-      const overall = query.get(asset, action) as { n: number, wins: number, losses: number, avg_pnl: number | null }
+      const overall = query.get(asset, action) as {
+        n: number
+        wins: number
+        losses: number
+        avg_pnl: number | null
+      }
       const n = Number(overall.n ?? 0)
-      lines.push(`${asset} ${action}: ${n < 8 ? 'Insufficient sample' : `${n} samples, win=${((Number(overall.wins ?? 0) / n) * 100).toFixed(1)}%, avg_pnl=${Number(overall.avg_pnl ?? 0).toFixed(3)}`}`)
+      lines.push(
+        `${asset} ${action}: ${n < 8 ? 'Insufficient sample' : `${n} samples, win=${((Number(overall.wins ?? 0) / n) * 100).toFixed(1)}%, avg_pnl=${Number(overall.avg_pnl ?? 0).toFixed(3)}`}`,
+      )
       for (const predictionType of TYPES) {
-        const row = byType.get(asset, action, predictionType) as { n: number, wins: number, losses: number, avg_pnl: number | null }
+        const row = byType.get(asset, action, predictionType) as {
+          n: number
+          wins: number
+          losses: number
+          avg_pnl: number | null
+        }
         const count = Number(row.n ?? 0)
-        lines.push(`  ${predictionType}: ${count < 8 ? 'Insufficient sample' : `${count} samples, win=${((Number(row.wins ?? 0) / count) * 100).toFixed(1)}%, avg_pnl=${Number(row.avg_pnl ?? 0).toFixed(3)}`}`)
+        lines.push(
+          `  ${predictionType}: ${count < 8 ? 'Insufficient sample' : `${count} samples, win=${((Number(row.wins ?? 0) / count) * 100).toFixed(1)}%, avg_pnl=${Number(row.avg_pnl ?? 0).toFixed(3)}`}`,
+        )
       }
     }
   }

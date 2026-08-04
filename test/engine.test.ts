@@ -22,7 +22,13 @@ describe('engine helpers', () => {
   })
 
   it('normalizes malformed model decisions', () => {
-    expect(normalizeDecision({ sentiment_score: 2, suggested_action: 'unknown' })).toMatchObject({ score: 1, action: 'BUY' })
-    expect(parseDecision('bullish outlook, buy the breakout')).toMatchObject({ action: 'BUY', score: 0.4 })
+    expect(normalizeDecision({ sentiment_score: 2, suggested_action: 'unknown' })).toMatchObject({
+      score: 1,
+      action: 'BUY',
+    })
+    expect(parseDecision('bullish outlook, buy the breakout')).toMatchObject({
+      action: 'BUY',
+      score: 0.4,
+    })
   })
 })

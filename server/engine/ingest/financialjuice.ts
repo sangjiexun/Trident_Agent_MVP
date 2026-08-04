@@ -5,16 +5,30 @@ import { extractText } from '../utils'
 export const FINANCIAL_JUICE_URL = 'wss://rt.financialjuice.com/connection/websocket'
 let warnedMissingCookie = false
 
-export interface FinancialJuiceBootstrap { token: string, cookies: string }
+export interface FinancialJuiceBootstrap {
+  token: string
+  cookies: string
+}
 
 export async function bootstrapFinancialJuice(): Promise<FinancialJuiceBootstrap> {
   const response = await fetch('https://www.financialjuice.com/', {
-    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html,application/xhtml+xml' },
+    headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(15_000),
   })
   const html = await response.text()
-  const cookies = response.headers.getSetCookie?.().map(cookie => cookie.split(';', 1)[0]).join('; ') ?? response.headers.get('set-cookie')?.split(',').map(cookie => cookie.split(';', 1)[0]).join('; ') ?? ''
-  const token = html.match(/(?:centrifugoToken|centrifugeToken)\s*[:=]\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+  const cookies =
+    response.headers
+      .getSetCookie?.()
+      .map((cookie) => cookie.split(';', 1)[0])
+      .join('; ') ??
+    response.headers
+      .get('set-cookie')
+      ?.split(',')
+      .map((cookie) => cookie.split(';', 1)[0])
+      .join('; ') ??
+    ''
+  const token =
+    html.match(/(?:centrifugoToken|centrifugeToken)\s*[:=]\s*['"]([^'"]+)['"]/)?.[1] ?? ''
   return { token, cookies }
 }
 
@@ -22,7 +36,9 @@ export function parseFinancialJuicePayload(payload: unknown): string[] {
   const values: unknown[] = []
   if (payload && typeof payload === 'object') {
     const record = payload as Record<string, unknown>
-    for (const key of ['push.pub', 'push.data', 'result.data', 'result']) if (key in record) values.push(record[key])
+    for (const key of ['push.pub', 'push.data', 'result.data', 'result']) {
+      if (key in record) values.push(record[key])
+    }
     if ('push' in record) values.push(record.push)
     if ('data' in record) values.push(record.data)
     if ('result' in record) values.push(record.result)
@@ -48,7 +64,10 @@ export async function financialJuiceIngest(signal?: AbortSignal): Promise<void> 
         },
       })
       await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error('FinancialJuice connect timeout')), 15_000)
+        const timeout = setTimeout(
+          () => reject(new Error('FinancialJuice connect timeout')),
+          15_000,
+        )
         ws.once('open', () => {
           clearTimeout(timeout)
           ws.send(JSON.stringify({ id: 1, connect: { token: bootstrap.token } }))
@@ -77,17 +96,17 @@ export async function financialJuiceIngest(signal?: AbortSignal): Promise<void> 
             for (const text of parseFinancialJuicePayload(payload)) {
               void ingestNews({ text, source: 'FinancialJuice' })
             }
+          } catch {
+            /* malformed upstream frame */
           }
-          catch { /* malformed upstream frame */ }
         })
         ws.once('close', () => resolve())
         signal?.addEventListener('abort', onAbort, { once: true })
         ws.once('close', () => signal?.removeEventListener('abort', onAbort))
       })
-    }
-    catch (error) {
+    } catch (error) {
       console.warn('[INGEST:FJ] reconnecting', error)
     }
-    await new Promise(resolve => setTimeout(resolve, 5000))
+    await new Promise((resolve) => setTimeout(resolve, 5000))
   }
 }

@@ -7,15 +7,16 @@ const tabs: Array<MarketCategory | 'ALL'> = ['ALL', 'CRYPTO', 'GOLD', 'OIL', 'MA
 </script>
 
 <template>
-<UiTabs :model-value="modelValue" @update:model-value="(value: string) => emit('update:modelValue', value as MarketCategory | 'ALL')">
-  <UiTabsList>
-    <UiTabsTrigger
-      v-for="tab in tabs"
-      :key="tab"
-      :value="tab"
-    >
-      {{ tab }}
-    </UiTabsTrigger>
-  </UiTabsList>
-</UiTabs>
+  <UiTabs
+    :model-value="modelValue"
+    @update:model-value="
+      (value: string) => emit('update:modelValue', value as MarketCategory | 'ALL')
+    "
+  >
+    <UiTabsList>
+      <UiTabsTrigger v-for="tab in tabs" :key="tab" :value="tab">
+        {{ tab }}
+      </UiTabsTrigger>
+    </UiTabsList>
+  </UiTabs>
 </template>

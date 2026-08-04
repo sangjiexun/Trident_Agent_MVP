@@ -12,10 +12,16 @@ const EVENT_SELECT = `
 `
 
 export function getEvents(db: SqliteDatabase) {
-  return db.prepare(`${EVENT_SELECT} ORDER BY ad.id DESC LIMIT 50`).all().map(row => mapApiEvent(row as Record<string, unknown>))
+  return db
+    .prepare(`${EVENT_SELECT} ORDER BY ad.id DESC LIMIT 50`)
+    .all()
+    .map((row) => mapApiEvent(row as Record<string, unknown>))
 }
 
-export function getTradingSignals(db: SqliteDatabase, query: { asset: string, action: string, market?: string, limit: number, settled: number }) {
+export function getTradingSignals(
+  db: SqliteDatabase,
+  query: { asset: string; action: string; market?: string; limit: number; settled: number },
+) {
   const clauses = ['1=1']
   const params: Array<string | number> = []
   if (query.asset) {
@@ -34,7 +40,9 @@ export function getTradingSignals(db: SqliteDatabase, query: { asset: string, ac
     clauses.push('ad.settled = ?')
     params.push(query.settled)
   }
-  const rows = db.prepare(`
+  const rows = db
+    .prepare(
+      `
     SELECT ad.id, ad.parent_id, ad.child_count, rn.timestamp AS news_time, UPPER(ad.target_asset) AS asset,
       UPPER(ad.suggested_action) AS action, ad.sentiment_score AS score,
       ad.reasoning, ad.reasoning_path, ad.market_category, ad.event_strength,
@@ -42,14 +50,18 @@ export function getTradingSignals(db: SqliteDatabase, query: { asset: string, ac
       ad.entry_price, ad.exit_price, ad.is_correct, ad.settled, ad.created_at
     FROM ai_decisions ad INNER JOIN raw_news rn ON rn.id = ad.news_id
     WHERE ${clauses.join(' AND ')} ORDER BY ad.id DESC LIMIT ?
-  `).all(...params, query.limit)
-  return rows.map(row => mapTradingSignal(row as Record<string, unknown>))
+  `,
+    )
+    .all(...params, query.limit)
+  return rows.map((row) => mapTradingSignal(row as Record<string, unknown>))
 }
 
 export function getLatestSignals(db: SqliteDatabase): TradingLatest {
   const result = {} as TradingLatest
   for (const asset of ['BTC', 'ETH', 'XAU', 'WTI', 'SOL'] as const) {
-    const row = db.prepare(`
+    const row = db
+      .prepare(
+        `
       SELECT ad.id, rn.timestamp AS news_time, UPPER(ad.target_asset) AS asset,
         UPPER(ad.suggested_action) AS action, ad.sentiment_score AS score,
         ad.reasoning, ad.reasoning_path, ad.market_category, ad.event_strength,
@@ -57,7 +69,9 @@ export function getLatestSignals(db: SqliteDatabase): TradingLatest {
         ad.entry_price, ad.created_at
       FROM ai_decisions ad INNER JOIN raw_news rn ON rn.id = ad.news_id
       WHERE UPPER(ad.target_asset) = ? ORDER BY ad.id DESC LIMIT 1
-    `).get(asset)
+    `,
+      )
+      .get(asset)
     result[asset] = row ? mapLatestSignal(row as Record<string, unknown>) : null
   }
   return result

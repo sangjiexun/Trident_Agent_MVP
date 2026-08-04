@@ -5,7 +5,14 @@ import { extractText, looksFinancial } from '../utils'
 export function selectTreeNewsText(value: unknown): string | undefined {
   const texts = extractText(value)
   const text = texts.sort((a, b) => b.length - a.length)[0]?.trim()
-  if (!text || text.length < 12 || /^@[\w.-]+$/.test(text) || /^[\w .-]+\s*\(@[\w.-]+\):?$/.test(text)) return undefined
+  if (
+    !text ||
+    text.length < 12 ||
+    /^@[\w.-]+$/.test(text) ||
+    /^[\w .-]+\s*\(@[\w.-]+\):?$/.test(text)
+  ) {
+    return undefined
+  }
   if (text.length < 25 && !looksFinancial(text)) return undefined
   return text
 }
@@ -34,8 +41,9 @@ export async function treeNewsIngest(signal?: AbortSignal): Promise<void> {
           try {
             const text = selectTreeNewsText(JSON.parse(String(data)))
             if (text) void ingestNews({ text, source: 'TreeNews' })
+          } catch {
+            /* malformed frame */
           }
-          catch { /* malformed frame */ }
         })
         ws.once('close', () => {
           clearInterval(heartbeat)
@@ -44,11 +52,10 @@ export async function treeNewsIngest(signal?: AbortSignal): Promise<void> {
         })
         signal?.addEventListener('abort', onAbort, { once: true })
       })
-    }
-    catch (error) {
+    } catch (error) {
       console.warn('[INGEST:TREE] reconnecting', error)
     }
-    await new Promise(resolve => setTimeout(resolve, delay))
+    await new Promise((resolve) => setTimeout(resolve, delay))
     delay = Math.min(delay * 2, 60_000)
   }
 }

@@ -25,10 +25,19 @@ function start() {
   source.onmessage = (message) => {
     try {
       const payload = JSON.parse(message.data) as ApiEvent | PriceUpdate
-      if (payload && typeof payload === 'object' && 'type' in payload && payload.type === 'price_update') state.priceListeners.forEach(listener => listener(payload))
-      else if (payload && typeof payload === 'object' && 'id' in payload) state.decisionListeners.forEach(listener => listener(payload))
+      if (
+        payload &&
+        typeof payload === 'object' &&
+        'type' in payload &&
+        payload.type === 'price_update'
+      ) {
+        state.priceListeners.forEach((listener) => listener(payload))
+      } else if (payload && typeof payload === 'object' && 'id' in payload) {
+        state.decisionListeners.forEach((listener) => listener(payload))
+      }
+    } catch {
+      state.lastError = 'Invalid stream payload'
     }
-    catch { state.lastError = 'Invalid stream payload' }
   }
   source.onerror = () => {
     state.status = 'disconnected'

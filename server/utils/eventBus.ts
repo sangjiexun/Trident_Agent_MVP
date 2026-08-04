@@ -24,7 +24,7 @@ class TridentEventBus {
   }
 
   private publish(payload: Payload): void {
-    this.subscribers.forEach(subscriber => subscriber(payload))
+    this.subscribers.forEach((subscriber) => subscriber(payload))
   }
 }
 

@@ -1,10 +1,15 @@
-import type { ApiEvent, LatestSignal, MarketCategory, TradingSignal } from '../../shared/types/trident'
+import type {
+  ApiEvent,
+  LatestSignal,
+  MarketCategory,
+  TradingSignal,
+} from '../../shared/types/trident'
 
 type Row = Record<string, unknown>
 
 function value<T>(row: Row, key: string, fallback: T): T {
   const item = row[key]
-  return item === undefined || item === null ? fallback : item as T
+  return item === undefined || item === null ? fallback : (item as T)
 }
 
 function formatTime(input: unknown): string {
@@ -20,15 +25,22 @@ function consensus(row: Row): Record<string, unknown> {
   if (!raw) return {}
   try {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {}
-  }
-  catch {
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {}
+  } catch {
     return {}
   }
 }
 
-function modelField(row: Row, data: Record<string, unknown>, name: string, field: string, fallback: string): string {
-  const key = Object.keys(data).find(candidate => candidate.toLowerCase() === name.toLowerCase())
+function modelField(
+  row: Row,
+  data: Record<string, unknown>,
+  name: string,
+  field: string,
+  fallback: string,
+): string {
+  const key = Object.keys(data).find((candidate) => candidate.toLowerCase() === name.toLowerCase())
   const entry = key ? data[key] : undefined
   if (entry && typeof entry === 'object') {
     const result = (entry as Record<string, unknown>)[field]
@@ -39,13 +51,17 @@ function modelField(row: Row, data: Record<string, unknown>, name: string, field
     if (candidate && typeof candidate === 'object') {
       const result = (candidate as Record<string, unknown>)[field]
       if (result !== undefined && result !== null && key) {
-        const candidateKey = Object.keys(data).find(candidateName => data[candidateName] === candidate)
+        const candidateKey = Object.keys(data).find(
+          (candidateName) => data[candidateName] === candidate,
+        )
         if (candidateKey?.toLowerCase().includes(name.toLowerCase())) return String(result)
       }
     }
   }
-  const flattened = Object.entries(data).find(([candidate, candidateValue]) =>
-    candidate.toLowerCase() === `${name.toLowerCase()}_${field}` && candidateValue != null)
+  const flattened = Object.entries(data).find(
+    ([candidate, candidateValue]) =>
+      candidate.toLowerCase() === `${name.toLowerCase()}_${field}` && candidateValue != null,
+  )
   if (flattened) return String(flattened[1])
   return value(row, `${name.toLowerCase()}_${field}`, fallback)
 }
@@ -53,18 +69,26 @@ function modelField(row: Row, data: Record<string, unknown>, name: string, field
 export function mapApiEvent(row: Row): ApiEvent {
   const votes = consensus(row)
   const market = value(row, 'market_category', 'OTHER').toUpperCase() as MarketCategory
-  const action = value(row, 'action', value(row, 'suggested_action', 'HOLD')).toUpperCase() as ApiEvent['action']
+  const action = value(
+    row,
+    'action',
+    value(row, 'suggested_action', 'HOLD'),
+  ).toUpperCase() as ApiEvent['action']
   const reason = value(row, 'reason', value(row, 'reasoning', '')).replace(/^\[.*?\]\s*/, '')
   return {
     id: Number(row.id),
     timestamp: formatTime(row.timestamp),
     ai_time: formatTime(row.created_at),
     source: value(row, 'source', 'FinancialJuice'),
-    news_text: value(row, 'news_text', '').replace(/\[hash:[a-f0-9]+\]\s*/i, '').slice(0, 100),
+    news_text: value(row, 'news_text', '')
+      .replace(/\[hash:[a-f0-9]+\]\s*/i, '')
+      .slice(0, 100),
     action,
     score: Number(Number(value(row, 'score', value(row, 'sentiment_score', 0))).toFixed(2)),
     reason: reason.slice(0, 80),
-    market_category: ['CRYPTO', 'GOLD', 'OIL', 'MACRO', 'OTHER'].includes(market) ? market : 'OTHER',
+    market_category: ['CRYPTO', 'GOLD', 'OIL', 'MACRO', 'OTHER'].includes(market)
+      ? market
+      : 'OTHER',
     target_asset: value(row, 'target_asset', 'NONE').toUpperCase(),
     parent_id: row.parent_id == null ? null : Number(row.parent_id),
     child_count: Number(value(row, 'child_count', 0)),

@@ -1,8 +1,4 @@
-import {
-  DEFAULT_IMPACT_THRESHOLD,
-  IMPACT_THRESHOLD,
-  WIN_MFE_TIME_MINUTES,
-} from './constants'
+import { DEFAULT_IMPACT_THRESHOLD, IMPACT_THRESHOLD, WIN_MFE_TIME_MINUTES } from './constants'
 import type { SignalAction } from '../types/trident'
 
 export interface ExcursionMetrics {
@@ -48,7 +44,12 @@ export function impactThreshold(asset: string): number {
   return IMPACT_THRESHOLD[asset.toUpperCase()] ?? DEFAULT_IMPACT_THRESHOLD
 }
 
-export function verdict(mfePct: number, maePct: number, mfeTimeMins: number, threshold: number): 'WIN' | 'LOSS' | 'HOLD' {
+export function verdict(
+  mfePct: number,
+  maePct: number,
+  mfeTimeMins: number,
+  threshold: number,
+): 'WIN' | 'LOSS' | 'HOLD' {
   if (mfePct < threshold && maePct < threshold) return 'HOLD'
   if (mfePct >= threshold && mfeTimeMins <= WIN_MFE_TIME_MINUTES && mfePct > maePct) return 'WIN'
   if (maePct >= threshold && maePct > mfePct) return 'LOSS'
@@ -67,17 +68,20 @@ export function roundMetrics(metrics: ExcursionMetrics) {
 export function sentimentStats(scores: readonly number[], actions: readonly SignalAction[]) {
   const total = scores.length
   const average = total ? scores.reduce((sum, score) => sum + score, 0) / total : 0
-  const buyRatio = total ? actions.filter(action => action === 'BUY').length / total : 0
+  const buyRatio = total ? actions.filter((action) => action === 'BUY').length / total : 0
   return {
     average,
     buyRatio,
     color: average >= 0.2 ? 'long' : average <= -0.2 ? 'short' : 'primary',
-    description: average >= 0.25 ? 'strong-positive' : average <= -0.25 ? 'strong-negative' : 'neutral',
+    description:
+      average >= 0.25 ? 'strong-positive' : average <= -0.25 ? 'strong-negative' : 'neutral',
   } as const
 }
 
 export function formatPrice(price: number): string {
-  return price < 1 ? price.toFixed(4) : price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return price < 1
+    ? price.toFixed(4)
+    : price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 export function tradingPair(asset: string, category: string): string {

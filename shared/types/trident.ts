@@ -144,12 +144,15 @@ export interface MarketSnapshot {
   timestamp: string
   epoch_ms: number
   assets: Record<'BTC' | 'XAU', MarketAssetSnapshot>
-  macro: Record<string, {
-    value: number
-    change_24h_str: string
-    status: string
-    note: string
-  }>
+  macro: Record<
+    string,
+    {
+      value: number
+      change_24h_str: string
+      status: string
+      note: string
+    }
+  >
   summary: string
   status: 'ok' | 'partial' | 'down'
 }

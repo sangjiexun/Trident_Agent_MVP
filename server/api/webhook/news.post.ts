@@ -16,7 +16,9 @@ export default defineEventHandler(async (event) => {
     setResponseStatus(event, 400)
     return { ok: false, error: 'text is required' }
   }
-  const source = String(body?.source || 'tree_news').trim().slice(0, 64)
+  const source = String(body?.source || 'tree_news')
+    .trim()
+    .slice(0, 64)
   const result = await ingestNews({ text, source, url: body?.url })
   if (!result.accepted) {
     setResponseStatus(event, 204)

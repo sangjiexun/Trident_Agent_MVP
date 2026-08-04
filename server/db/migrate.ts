@@ -9,9 +9,16 @@ import {
 
 type SqliteDatabase = InstanceType<typeof Database>
 
-function ensureColumns(db: SqliteDatabase, table: string, columns: readonly (readonly [string, string])[]) {
+function ensureColumns(
+  db: SqliteDatabase,
+  table: string,
+  columns: readonly (readonly [string, string])[],
+) {
   const existing = new Set(
-    db.prepare(`PRAGMA table_info(${table})`).all().map(row => (row as { name: string }).name),
+    db
+      .prepare(`PRAGMA table_info(${table})`)
+      .all()
+      .map((row) => (row as { name: string }).name),
   )
   for (const [name, definition] of columns) {
     if (!existing.has(name)) {

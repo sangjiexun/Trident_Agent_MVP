@@ -12,16 +12,20 @@ interface EngineRuntime {
 
 let runtime: EngineRuntime | undefined
 
-function supervise(name: string, task: (signal: AbortSignal) => Promise<void>, signal: AbortSignal, delayMs: number): Promise<void> {
+function supervise(
+  name: string,
+  task: (signal: AbortSignal) => Promise<void>,
+  signal: AbortSignal,
+  delayMs: number,
+): Promise<void> {
   return (async () => {
     while (!signal.aborted) {
       try {
         await task(signal)
-      }
-      catch (error) {
+      } catch (error) {
         console.error(`[ENGINE:${name}] crashed`, error)
       }
-      if (!signal.aborted) await new Promise(resolve => setTimeout(resolve, delayMs))
+      if (!signal.aborted) await new Promise((resolve) => setTimeout(resolve, delayMs))
     }
   })()
 }
@@ -56,6 +60,6 @@ export async function stopEngine(): Promise<void> {
   console.info('[ENGINE] stopped')
 }
 
-export function engineStatus(): { enabled: boolean, running: boolean } {
+export function engineStatus(): { enabled: boolean; running: boolean } {
   return { enabled: engineEnabled(), running: Boolean(runtime) }
 }

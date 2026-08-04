@@ -6,7 +6,7 @@ export const useEventsStore = defineStore('events', () => {
   const events = ref<ApiEvent[]>([])
   const entryPrices = reactive<Record<number, number>>({})
   function merge(items: ApiEvent[]) {
-    const byId = new Map(events.value.map(event => [event.id, event]))
+    const byId = new Map(events.value.map((event) => [event.id, event]))
     items.forEach((item) => {
       byId.set(item.id, { ...byId.get(item.id), ...item })
       if (item.entry_price != null) entryPrices[item.id] = item.entry_price

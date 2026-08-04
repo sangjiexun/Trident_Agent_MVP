@@ -7,11 +7,14 @@ const vitePlugins = [tailwindcss()] as unknown as NonNullable<NuxtConfig['vite']
 export default defineNuxtConfig({
   modules: [
     '@pinia/nuxt',
-    ['@nuxt/eslint', {
-      config: {
-        stylistic: true,
+    [
+      '@nuxt/eslint',
+      {
+        config: {
+          stylistic: false,
+        },
       },
-    }],
+    ],
     '@vueuse/nuxt',
     'shadcn-nuxt',
   ],
@@ -21,7 +24,10 @@ export default defineNuxtConfig({
     openrouterApiKey: process.env.OPENROUTER_API_KEY,
     tridentDbPath: process.env.TRIDENT_DB_PATH,
     engineEnabled: process.env.TRIDENT_ENGINE_ENABLED === 'true',
-    agentLlmBaseUrl: process.env.AGENT_LLM_BASE_URL || process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1',
+    agentLlmBaseUrl:
+      process.env.AGENT_LLM_BASE_URL ||
+      process.env.DEEPSEEK_BASE_URL ||
+      'https://api.deepseek.com/v1',
     agentLlmApiKey: process.env.AGENT_LLM_API_KEY || process.env.DEEPSEEK_API_KEY,
     agentLlmModel: process.env.AGENT_LLM_MODEL || process.env.DEEPSEEK_MODEL || 'deepseek-chat',
     realtimeFilterModel: process.env.REALTIME_FILTER_MODEL || 'deepseek/deepseek-chat',
