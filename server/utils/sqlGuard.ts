@@ -1,5 +1,5 @@
 export function assertReadonlySql(sql: string): string {
-  const trimmed = sql.trim()
+  const trimmed = sql.trim().replace(/;+\s*$/, '')
   const upper = trimmed.toUpperCase()
   if (!trimmed || !/^SELECT\b/i.test(trimmed)) {
     throw new Error(`Only a single SELECT statement is allowed: ${sql.slice(0, 120)}`)
