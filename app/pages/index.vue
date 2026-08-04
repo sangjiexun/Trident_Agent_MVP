@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { toast } from 'vue-sonner'
 
-const activeTab = ref('Signals')
+const activeTab = ref('signals')
 const sheetOpen = ref(false)
-const toast = ref('')
 
 function showToast() {
-  toast.value = 'Signal copied'
-  window.setTimeout(() => { toast.value = '' }, 1800)
+  toast.success('Signal copied')
 }
 </script>
 
@@ -18,12 +17,16 @@ function showToast() {
         <h1 class="text-2xl font-semibold tracking-tight">Trident Quant Terminal</h1>
         <p class="mt-2 text-muted-foreground">Nuxt 4 / Nitro migration scaffold</p>
       </header>
-      <UiTabs v-model="activeTab" :items="['Signals', 'Market']">
-        <template #default="{ active }">
+      <UiTabs v-model="activeTab" class="w-full">
+        <UiTabsList>
+          <UiTabsTrigger value="signals">Signals</UiTabsTrigger>
+          <UiTabsTrigger value="market">Market</UiTabsTrigger>
+        </UiTabsList>
+        <UiTabsContent value="signals">
           <UiCard class="mt-4 p-4">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="font-medium">{{ active }}</h2>
+                <h2 class="font-medium">Signals</h2>
                 <UiBadge class="mt-2">LIVE</UiBadge>
               </div>
               <div class="flex gap-2">
@@ -32,17 +35,36 @@ function showToast() {
               </div>
             </div>
             <UiTable class="mt-4">
-              <thead><tr><th class="p-2 text-left">Asset</th><th class="p-2 text-left">Action</th><th class="p-2 text-left">Score</th></tr></thead>
-              <tbody><tr><td class="p-2">BTC</td><td class="p-2 text-long">BUY</td><td class="p-2">0.72</td></tr></tbody>
+              <UiTableHeader>
+                <UiTableRow>
+                  <UiTableHead>Asset</UiTableHead>
+                  <UiTableHead>Action</UiTableHead>
+                  <UiTableHead>Score</UiTableHead>
+                </UiTableRow>
+              </UiTableHeader>
+              <UiTableBody>
+                <UiTableRow>
+                  <UiTableCell>BTC</UiTableCell>
+                  <UiTableCell class="text-long">BUY</UiTableCell>
+                  <UiTableCell>0.72</UiTableCell>
+                </UiTableRow>
+              </UiTableBody>
             </UiTable>
           </UiCard>
-        </template>
+        </UiTabsContent>
+        <UiTabsContent value="market">
+          <UiCard class="mt-4 p-4">Market snapshot ready.</UiCard>
+        </UiTabsContent>
       </UiTabs>
       <UiSheet v-model:open="sheetOpen">
-        <h2 class="text-lg font-semibold">Signal details</h2>
-        <p class="mt-2 text-sm text-muted-foreground">Interactive shadcn-compatible sheet.</p>
+        <UiSheetContent>
+          <UiSheetHeader>
+            <UiSheetTitle>Signal details</UiSheetTitle>
+            <UiSheetDescription>Generated shadcn-vue Sheet powered by reka-ui.</UiSheetDescription>
+          </UiSheetHeader>
+        </UiSheetContent>
       </UiSheet>
-      <UiSonner :message="toast" />
+      <UiSonner />
     </section>
   </main>
 </template>

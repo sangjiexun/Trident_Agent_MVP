@@ -57,8 +57,8 @@ describe('Nitro API query contracts', () => {
   it('applies signal filters, descending order, and limit clamp', () => {
     const db = fixtureDb()
     expect(getTradingSignals(db, { asset: '', action: '', limit: 1, settled: -1 })).toHaveLength(1)
-    expect(getTradingSignals(db, { asset: 'BTC', action: 'BUY', limit: 200, settled: 1 })[0].asset).toBe('BTC')
-    expect(getTradingSignals(db, { asset: '', action: '', limit: 200, settled: 0 })[0].asset).toBe('ETH')
+    expect(getTradingSignals(db, { asset: 'BTC', action: 'BUY', limit: 200, settled: 1 })[0]?.asset).toBe('BTC')
+    expect(getTradingSignals(db, { asset: '', action: '', limit: 200, settled: 0 })[0]?.asset).toBe('ETH')
   })
 
   it('returns all five fixed latest keys and omits settlement fields', () => {
@@ -82,5 +82,18 @@ describe('Nitro API query contracts', () => {
     }
     expect(mapApiEvent(row).deepseek_action).toBe('BUY')
     expect(mapApiEvent(row).deepseek_reasoning).toBe('legacy')
+  })
+
+  it('falls back to legacy Doubao columns when consensus JSON is absent', () => {
+    const row = {
+      id: 1, action: 'HOLD', timestamp: '', created_at: '', source: 'x', news_text: '',
+      score: 0, market_category: 'OTHER', target_asset: 'NONE', parent_id: null,
+      child_count: 0, reasoning_path: '', vip_tag: '', entry_price: null, exit_price: null,
+      max_price: null, min_price: null, max_price_time: 0, min_price_time: 0,
+      entry_time: '', is_correct: '', settled: 0, doubao_action: 'SELL',
+      doubao_reasoning: 'legacy doubao', extra_models_consensus: '',
+    }
+    expect(mapApiEvent(row).doubao_action).toBe('SELL')
+    expect(mapApiEvent(row).doubao_reasoning).toBe('legacy doubao')
   })
 })

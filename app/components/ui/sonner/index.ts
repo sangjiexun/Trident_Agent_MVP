@@ -1,1 +1,1 @@
-export { default as Sonner } from './index.vue'
+export { default as Toaster } from './Sonner.vue'

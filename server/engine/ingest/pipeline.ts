@@ -25,10 +25,16 @@ export async function ingestNews(input: IngestInput): Promise<IngestResult> {
   if (duplicate) return { accepted: false, vip: '', reason: 'duplicate' }
   const translated = isEnglishText(cleaned) ? await translateNews(cleaned) : cleaned
   const filter = await evaluateNews(translated)
+  if (filter.is_noise) return { accepted: false, vip: '', reason: 'noise' }
   const { vipTag } = detectVip(translated)
   const content = `[hash:${hash}] ${translated.slice(0, 500)}${vipTag ? ` ${vipTag}` : ''}`
+  const source = input.source === 'FinancialJuice'
+    ? 'WS:financialjuice'
+    : input.source === 'TreeNews'
+      ? 'WS:treenews'
+      : `WEB:${input.source || 'unknown'}`
   const result = db.prepare(
     'INSERT INTO raw_news (source, content, status, is_noise, relevance_score) VALUES (?, ?, ?, ?, ?)',
-  ).run(`WEB:${input.source || 'unknown'}`, content, filter.status, filter.is_noise, filter.relevance_score)
+  ).run(source, content, 'PENDING', 0, filter.relevance_score)
   return { accepted: true, rowid: Number(result.lastInsertRowid), vip: vipTag }
 }

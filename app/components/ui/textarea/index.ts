@@ -1,1 +1,1 @@
-export { default as Textarea } from './index.vue'
+export { default as Textarea } from './Textarea.vue'
