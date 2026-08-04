@@ -86,7 +86,7 @@ scripts\dev_start.bat
 手动方式（三个终端）：
 
 ```cmd
-cd backend\src_python && python engine.py
+cd backend\src_python && python start_engine.py
 cd backend\src_python && uvicorn api_server:app --host 127.0.0.1 --port 8000
 cd frontend && npm run dev
 ```
