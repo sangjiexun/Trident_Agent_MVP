@@ -6,10 +6,15 @@ Implementation lives in the `engine/` package (main / ingest / ai_worker /
 forward / webhook / alerts / prices / ws_client / utils).
 
 Usage:
-  python src_python/engine.py
+  python start_engine.py
 """
 
 import asyncio
+import os
+import sys
+
+# 兼容隔离/嵌入版 Python：手动将脚本所在目录加入 sys.path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from engine.main import main
 
