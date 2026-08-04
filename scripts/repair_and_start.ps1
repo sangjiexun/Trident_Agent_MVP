@@ -47,18 +47,24 @@ Remove-Item -Recurse -Force -Path "$root\frontend\node_modules",
                                   "$root\frontend\.next" -ErrorAction SilentlyContinue
 
 Write-Host "[5/7] Installing frontend dependencies..." -ForegroundColor Cyan
-Start-Process -FilePath "npm" -ArgumentList "install","--prefix","frontend" -Wait -NoNewWindow
+Push-Location "$root\frontend"
+Start-Process -FilePath "npm" -ArgumentList "install" -Wait -NoNewWindow
 if ($LASTEXITCODE -ne 0) {
+    Pop-Location
     Write-Host "[ERROR] npm install failed." -ForegroundColor Red
     exit 1
 }
+Pop-Location
 
 Write-Host "[6/7] Building frontend (verifies Tailwind/Next.js)..." -ForegroundColor Cyan
-Start-Process -FilePath "npm" -ArgumentList "run","build","--prefix","frontend" -Wait -NoNewWindow
+Push-Location "$root\frontend"
+Start-Process -FilePath "npm" -ArgumentList "run","build" -Wait -NoNewWindow
 if ($LASTEXITCODE -ne 0) {
+    Pop-Location
     Write-Host "[ERROR] npm run build failed." -ForegroundColor Red
     exit 1
 }
+Pop-Location
 
 # 5. Start services
 Write-Host "[7/7] Starting engine, API and frontend..." -ForegroundColor Cyan
