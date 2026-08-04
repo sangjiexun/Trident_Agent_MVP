@@ -24,12 +24,12 @@ export function updateClusterSize(db: Database.Database, parentId: number): numb
   const row = db.prepare(`
     SELECT COUNT(*) AS count FROM ai_decisions
     WHERE (parent_id = ? OR id = ?)
-      AND created_at > datetime('now', '-30 minutes')
+      AND created_at > datetime('now', '-30 minutes', 'localtime')
   `).get(parentId, parentId) as { count: number }
   db.prepare(`
     UPDATE ai_decisions SET cluster_size = ?
     WHERE (parent_id = ? OR id = ?)
-      AND created_at > datetime('now', '-30 minutes')
+      AND created_at > datetime('now', '-30 minutes', 'localtime')
   `).run(row.count, parentId, parentId)
   return Number(row.count)
 }
