@@ -18,6 +18,7 @@ export default defineEventHandler((event) => {
   return getTradingSignals(getDatabase(), {
     asset: stringQuery(query.asset),
     action: stringQuery(query.action),
+    market: stringQuery(query.market),
     limit,
     settled: settled === 0 || settled === 1 ? settled : -1,
   })

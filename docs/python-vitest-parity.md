@@ -1,3 +1,5 @@
+> 本文档描述已被 Nuxt/Nitro 重写取代的 Python 实现，仅作历史参考。
+
 # Python pytest to Vitest parity
 
 The Python suite contains 38 test functions. `test_assert_readonly_sql_blocks_writes`

@@ -1,3 +1,5 @@
+> 本文档描述已被 Nuxt/Nitro 重写取代的 Python 实现，仅作历史参考。
+
 # Trident AI 信号 API — 交易系统对接文档
 
 ## 1. 接入方式
@@ -11,7 +13,7 @@ Base URL:  http://<服务器IP>
 Python 示例: requests.get(url, auth=("用户名", "密码"))
 
 方式二（直连后端，仅限内网/测试）:
-Base URL:  http://<服务器IP>:8000
+Base URL:  http://<服务器IP>:3000
 注意：需服务端以 --host 0.0.0.0 启动且安全组放行 8000；无鉴权，勿对公网开放
 ```
 

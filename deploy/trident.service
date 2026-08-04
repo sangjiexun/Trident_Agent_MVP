@@ -1,0 +1,17 @@
+[Unit]
+Description=Trident Agent MVP - Nuxt/Nitro
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trident
+WorkingDirectory=/opt/trident
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/trident/.env
+ExecStart=/usr/bin/node /opt/trident/.output/server/index.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

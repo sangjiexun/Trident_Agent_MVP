@@ -15,7 +15,7 @@ export function getEvents(db: SqliteDatabase) {
   return db.prepare(`${EVENT_SELECT} ORDER BY ad.id DESC LIMIT 50`).all().map(row => mapApiEvent(row as Record<string, unknown>))
 }
 
-export function getTradingSignals(db: SqliteDatabase, query: { asset: string; action: string; limit: number; settled: number }) {
+export function getTradingSignals(db: SqliteDatabase, query: { asset: string; action: string; market?: string; limit: number; settled: number }) {
   const clauses = ['1=1']
   const params: Array<string | number> = []
   if (query.asset) {
@@ -25,6 +25,10 @@ export function getTradingSignals(db: SqliteDatabase, query: { asset: string; ac
   if (query.action) {
     clauses.push('UPPER(ad.suggested_action) = ?')
     params.push(query.action.toUpperCase())
+  }
+  if (query.market && query.market !== 'ALL') {
+    clauses.push('UPPER(ad.market_category) = ?')
+    params.push(query.market.toUpperCase())
   }
   if (query.settled >= 0) {
     clauses.push('ad.settled = ?')

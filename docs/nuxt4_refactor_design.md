@@ -1,3 +1,5 @@
+> 状态：已实现。Nuxt 4.3.1 + Nitro 单进程已接管；shadcn-vue 由真实 CLI 在临时 Vite 项目生成后迁移；TreeNews 直接调用统一入库管道，不再 HTTP 环回；webhook TCP :9000 已取消。
+
 # Nuxt 4 + Nitro 一体化重构设计
 
 决策：**Nitro 完整接管**。Python 引擎、FastAPI、Next.js 前端全部用 TypeScript 重写，最终一个进程（Nuxt 4 / Nitro）跑完采集 → 过滤 → LLM 推演 → 前向验证 → API/SSE → UI 全链路。
@@ -13,7 +15,7 @@
 | 市场快照 | `market_snapshot.py` 用 ccxt Binance Futures | `ccxt`（有官方 JS 版，API 基本一致） |
 | 前向验证 | `forward.py` 2h MFE/MAE/PnL 结算 | `server/engine/forward.ts` |
 | 告警 | `alerts.py` 飞书卡片 | `server/engine/alerts.ts` |
-| API | FastAPI 1054 行，:8000 | Nitro `server/api/*`，与 UI 同源同端口 |
+| API | Nitro API，单端口 :3000 | Nitro `server/api/*`，与 UI 同源同端口 |
 | Excel 导出 | openpyxl | `exceljs` |
 | 前端 | Next.js 15 单页 + 手写 Tailwind | Nuxt 4 多页 + Tailwind v4 + shadcn-vue |
 | DB | SQLite WAL，`db.py` 迁移 | 同一个 `.db` 文件，`better-sqlite3`，迁移权威移到 `server/db/migrate.ts` |
@@ -65,7 +67,7 @@ test/                             # vitest，复刻 43 个 pytest 用例 + 新�
    - `ws_client.py` 硬编码的 FinancialJuice 会话 Cookie 改为 `FJ_COOKIE` 环境变量，代码内零凭据。
    - `webhook.py:102` 的 `for keyword: return True` 缩进 bug 修正为「命中才为真」。
 6. **UI 重新设计**：深色交易台主题，语义色 `--long/--short/--hold` 接入 shadcn CSS variables；左侧导航 + 顶栏（市场 Tabs / 连接状态 / 导出）；首屏 SSR 渲染最近事件，SSE 只送增量；事件详情从内联展开改为 `Sheet` 抽屉 + 独立详情页；`sonner` 做告警 toast。
-7. **配置**：Nitro `runtimeConfig` 读根 `.env`，密钥只留服务端（`OPENROUTER_API_KEY` / `AGENT_LLM_*` / `FEISHU_WEBHOOK_URL` / `FJ_COOKIE` / `HTTP_PROXY` / `TRIDENT_DB_PATH`）。前端不再需要 `NEXT_PUBLIC_API_URL`（同源）。
+7. **配置**：Nitro `runtimeConfig` 读根 `.env`，密钥只留服务端（`OPENROUTER_API_KEY` / `AGENT_LLM_*` / `FEISHU_WEBHOOK_URL` / `FJ_COOKIE` / `HTTP_PROXY` / `TRIDENT_DB_PATH`）。前端客户端不再需要外部 API URL（同源）。
 
 ## 4. 交付阶段
 

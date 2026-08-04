@@ -1,36 +1,36 @@
 import type { MarketCategory, TrackedAsset } from '../types/trident'
 
-/** Source: backend/src_python/config.py */
+/** Preserved product decision from the reference implementation. */
 export const VIP_SCORE_BOOST = 1.25
-/** Source: backend/src_python/config.py */
+/** Preserved product decision from the reference implementation. */
 export const BATCH_SIZE = 10
-/** Source: backend/src_python/config.py and engine/forward.py */
+/** Preserved product decision from the reference implementation. */
 export const IMPACT_THRESHOLD: Record<string, number> = {
   BTC: 2.0, ETH: 2.0, SOL: 2.0, XAU: 1.0, GOLD: 1.0, WTI: 1.5,
 }
 export const DEFAULT_IMPACT_THRESHOLD = 1.0
-/** Source: backend/src_python/config.py */
+/** Preserved product decision from the reference implementation. */
 export const AGG_WINDOW_HOURS = 1
-/** Source: backend/src_python/config.py */
+/** Preserved product decision from the reference implementation. */
 export const AGG_MIN_SCORE = 0.25
-/** Source: backend/src_python/engine/ai_worker.py */
+/** Preserved product decision from the reference implementation. */
 export const CLUSTER_WINDOW_MINUTES = 30
-/** Source: backend/src_python/engine/forward.py */
+/** Preserved product decision from the reference implementation. */
 export const FORWARD_DURATION_SECONDS = 2 * 60 * 60
 export const FORWARD_POLL_SECONDS = 30
 export const WIN_MFE_TIME_MINUTES = 45
-/** Source: backend/src_python/engine/ai_worker.py */
+/** Preserved product decision from the reference implementation. */
 export const LLM_CONCURRENCY = 8
 export const LLM_TIMEOUT_SECONDS = 45
 export const LLM_MAX_TOKENS = 2048
 export const LLM_TEMPERATURE = 0.1
 export const LLM_429_BACKOFF_SECONDS = [5, 10, 20] as const
-/** Source: backend/src_python/realtime_filter.py */
+/** Preserved product decision from the reference implementation. */
 export const FILTER_MODEL = 'deepseek/deepseek-chat'
 export const FILTER_TIMEOUT_SECONDS = 3
 export const FILTER_MAX_TOKENS = 4
 export const FILTER_TEMPERATURE = 0
-/** Source: backend/src_python/engine/webhook.py */
+/** Preserved product decision from the reference implementation. */
 export const TRANSLATION_MODELS = [
   'Doubao',
   'google/gemini-2.5-flash',
@@ -39,7 +39,7 @@ export const TRANSLATION_MODELS = [
 export const TRANSLATION_TIMEOUT_SECONDS = 15
 export const TRANSLATION_MAX_TOKENS = 256
 export const TRANSLATION_TEMPERATURE = 0.1
-/** Source: backend/src_python/market_snapshot.py */
+/** Preserved product decision from the reference implementation. */
 export const SNAPSHOT_COOLDOWN_S = 300
 export const SNAPSHOT_FETCH_TIMEOUT_MS = 8000
 export const SNAPSHOT_OHLCV_TIMEOUT_MS = 15000
@@ -51,14 +51,14 @@ export const TREND_BEAR_THRESHOLD = -3
 export const MARKET_TABS: readonly MarketCategory[] = ['OTHER', 'CRYPTO', 'GOLD', 'OIL', 'MACRO']
 export const TRACKED_ASSETS: readonly TrackedAsset[] = ['BTC', 'ETH', 'SOL', 'XAU', 'WTI']
 
-/** Source: backend/src_python/config.py and engine/utils.py. */
+/** Preserved product decision from the reference implementation. */
 export const VIP_KOLS = {
   TRUMP: ['Trump', 'Donald Trump', '特朗普'],
   FED: ['Powell', 'Jerome Powell', '鲍威尔', '美联储主席'],
   MUSK: ['Musk', 'Elon Musk', '马斯克'],
 } as const
 
-/** Source: backend/src_python/realtime_filter.py, UTF-8 source lists. */
+/** Preserved UTF-8 keyword lists from the reference implementation. */
 export const JUNK_WORDS = [
   '空投', 'airdrop', '抽奖', '赠金', '红包', '领取', '白名单', 'giveaway', 'lottery',
   '奖励发放', '福利', '返佣', '邀请返利', '注册即送', '开户即送', '新用户', '注册奖励',
