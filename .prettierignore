@@ -1,0 +1,11 @@
+.nuxt/
+.output/
+node_modules/
+package-lock.json
+app/components/ui/
+backend/
+frontend/
+dashboard/
+docs/
+README.md
+AGENTS.md

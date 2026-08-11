@@ -1,0 +1,105 @@
+export const CREATE_RAW_NEWS = `
+CREATE TABLE IF NOT EXISTS raw_news (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source TEXT NOT NULL,
+  content TEXT NOT NULL,
+  timestamp TEXT NOT NULL DEFAULT (datetime('now')),
+  status TEXT NOT NULL DEFAULT 'PENDING'
+    CHECK (status IN ('PENDING', 'PROCESSING', 'DONE', 'FAILED')),
+  is_noise INTEGER NOT NULL DEFAULT 0,
+  relevance_score REAL NOT NULL DEFAULT 0.0
+);`
+
+export const CREATE_AI_DECISIONS = `
+CREATE TABLE IF NOT EXISTS ai_decisions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  news_id INTEGER NOT NULL,
+  sentiment_score REAL NOT NULL,
+  suggested_action TEXT NOT NULL,
+  reasoning TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  status TEXT NOT NULL DEFAULT 'UNREAD'
+    CHECK (status IN ('UNREAD', 'APPROVED', 'REJECTED', 'REVIEWED', 'AUTO_APPROVED')),
+  market_category TEXT NOT NULL DEFAULT 'OTHER',
+  target_asset TEXT NOT NULL DEFAULT 'NONE',
+  parent_id INTEGER DEFAULT NULL,
+  child_count INTEGER DEFAULT 0,
+  aggregation_key TEXT DEFAULT '',
+  cluster_size INTEGER DEFAULT 1,
+  reasoning_path TEXT DEFAULT '',
+  vip_tag TEXT DEFAULT '',
+  doubao_action TEXT DEFAULT 'HOLD',
+  doubao_reasoning TEXT DEFAULT '',
+  extra_models_consensus TEXT DEFAULT '',
+  entry_price REAL DEFAULT NULL,
+  exit_price REAL DEFAULT NULL,
+  max_price REAL DEFAULT NULL,
+  min_price REAL DEFAULT NULL,
+  max_price_time INTEGER DEFAULT 0,
+  min_price_time INTEGER DEFAULT 0,
+  is_correct TEXT DEFAULT '',
+  settled INTEGER DEFAULT 0,
+  entry_time TEXT DEFAULT '',
+  prediction_type TEXT DEFAULT 'continuation',
+  event_phase TEXT DEFAULT 'mid',
+  market_confirmation TEXT DEFAULT 'unknown',
+  expected_horizon TEXT DEFAULT '1-3d',
+  invalidation_condition TEXT DEFAULT '',
+  decision_context TEXT DEFAULT '{}',
+  mfe_pct REAL DEFAULT NULL,
+  mae_pct REAL DEFAULT NULL,
+  forward_pnl REAL DEFAULT NULL,
+  mfe_time_mins REAL DEFAULT NULL,
+  event_strength TEXT DEFAULT 'medium',
+  direct_catalyst INTEGER DEFAULT 0,
+  timeframe_match TEXT DEFAULT 'intraday',
+  FOREIGN KEY (news_id) REFERENCES raw_news(id) ON DELETE CASCADE
+);`
+
+export const INDEXES = [
+  'CREATE INDEX IF NOT EXISTS idx_ai_decisions_status ON ai_decisions(status);',
+  'CREATE INDEX IF NOT EXISTS idx_raw_news_status ON raw_news(status);',
+  'CREATE INDEX IF NOT EXISTS idx_ai_parent ON ai_decisions(parent_id);',
+  'CREATE INDEX IF NOT EXISTS idx_ai_agg_key ON ai_decisions(aggregation_key);',
+] as const
+
+export const RAW_NEWS_COLUMNS = [
+  ['is_noise', 'INTEGER NOT NULL DEFAULT 0'],
+  ['relevance_score', 'REAL NOT NULL DEFAULT 0.0'],
+] as const
+
+export const AI_DECISIONS_COLUMNS = [
+  ['market_category', "TEXT NOT NULL DEFAULT 'OTHER'"],
+  ['target_asset', "TEXT NOT NULL DEFAULT 'NONE'"],
+  ['parent_id', 'INTEGER DEFAULT NULL'],
+  ['child_count', 'INTEGER DEFAULT 0'],
+  ['aggregation_key', "TEXT DEFAULT ''"],
+  ['cluster_size', 'INTEGER DEFAULT 1'],
+  ['reasoning_path', "TEXT DEFAULT ''"],
+  ['vip_tag', "TEXT DEFAULT ''"],
+  ['doubao_action', "TEXT DEFAULT 'HOLD'"],
+  ['doubao_reasoning', "TEXT DEFAULT ''"],
+  ['extra_models_consensus', "TEXT DEFAULT ''"],
+  ['entry_price', 'REAL DEFAULT NULL'],
+  ['exit_price', 'REAL DEFAULT NULL'],
+  ['max_price', 'REAL DEFAULT NULL'],
+  ['min_price', 'REAL DEFAULT NULL'],
+  ['max_price_time', 'INTEGER DEFAULT 0'],
+  ['min_price_time', 'INTEGER DEFAULT 0'],
+  ['is_correct', "TEXT DEFAULT ''"],
+  ['settled', 'INTEGER DEFAULT 0'],
+  ['entry_time', "TEXT DEFAULT ''"],
+  ['prediction_type', "TEXT DEFAULT 'continuation'"],
+  ['event_phase', "TEXT DEFAULT 'mid'"],
+  ['market_confirmation', "TEXT DEFAULT 'unknown'"],
+  ['expected_horizon', "TEXT DEFAULT '1-3d'"],
+  ['invalidation_condition', "TEXT DEFAULT ''"],
+  ['decision_context', "TEXT DEFAULT '{}'"],
+  ['mfe_pct', 'REAL DEFAULT NULL'],
+  ['mae_pct', 'REAL DEFAULT NULL'],
+  ['forward_pnl', 'REAL DEFAULT NULL'],
+  ['mfe_time_mins', 'REAL DEFAULT NULL'],
+  ['event_strength', "TEXT DEFAULT 'medium'"],
+  ['direct_catalyst', 'INTEGER DEFAULT 0'],
+  ['timeframe_match', "TEXT DEFAULT 'intraday'"],
+] as const
