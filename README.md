@@ -127,6 +127,32 @@ python -m pytest tests/ -q     # 43 个用例，全部离线
 
 Linux 生产部署（systemd + nginx）见 [deploy/README.md](deploy/README.md)。
 
+### Vercel 免费 Demo 部署（1 分钟）
+
+前端自带 **Demo 模式**：不配置后端 API 时，`/api/events` 与 `/api/events/stream` 由 Vercel Serverless Function 提供示例信号数据（5 条真实感样例，含四段推导链），页面无需任何后端即可完整演示信号台。
+
+```bash
+cd frontend
+# 方式 A：Vercel CLI
+npm i -g vercel
+vercel --prod
+
+# 方式 B：GitHub 导入
+# 1. 推送本仓库到 GitHub
+# 2. Vercel Dashboard → Add New Project → Import 本仓库
+# 3. Framework Preset 自动识别 Next.js，Root Directory 选 frontend/
+# 4. Deploy 即可，无需任何环境变量
+```
+
+部署后访问 `https://<project>.vercel.app`：
+
+- 信号事件流来自 Demo API（`/api/events` + SSE）
+- 实时价格来自 Binance 公共 WebSocket（浏览器直连）
+- K 线图来自 TradingView 免费图表（浏览器直连）
+- Agent Chat 在无后端时显示示例会话
+
+**接入真实后端**：设置环境变量 `NEXT_PUBLIC_API_URL=https://your-api.example.com`（部署时配置），前端自动切换到真实数据源，Demo API 不再被调用。
+
 ## 子项目
 
 - `frontend/` — Next.js 14 实时信号台。开发 `npm run dev`（:3000），生产 `npm run build && npm start`。环境变量见 `frontend/.env.example`。
