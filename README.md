@@ -129,6 +129,8 @@ Linux 生产部署（systemd + nginx）见 [deploy/README.md](deploy/README.md)�
 
 ### Vercel 免费 Demo 部署（1 分钟）
 
+**已部署 Demo：https://trident-agent-mvp.vercel.app/**（无需任何后端即可体验完整信号台）
+
 前端自带 **Demo 模式**：不配置后端 API 时，`/api/events` 与 `/api/events/stream` 由 Vercel Serverless Function 提供示例信号数据（5 条真实感样例，含四段推导链），页面无需任何后端即可完整演示信号台。
 
 ```bash
